@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>25M 過去問ポータルサイト</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: rgba(255, 255, 255, 0.88);
+    --surface-solid: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: rgba(148, 163, 184, 0.25);
+    --accent: #0ea5e9;
+    --accent-2: #6366f1;
+    --accent-soft: rgba(14, 165, 233, 0.1);
+    --shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+    --shadow-hover: 0 14px 36px rgba(14, 165, 233, 0.16);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: rgba(30, 41, 59, 0.8);
+    --surface-solid: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: rgba(148, 163, 184, 0.16);
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --accent-soft: rgba(56, 189, 248, 0.15);
+    --shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+    --shadow-hover: 0 14px 36px rgba(56, 189, 248, 0.2);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Inter", sans-serif;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.12) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 28px 16px 64px;
+    transition: background-color 0.3s, color 0.3s;
+  }
+
+  .container { max-width: 980px; margin: 0 auto; }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .brand-label {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  header h1 {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--text) 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .theme-toggle {
+    background: var(--surface-solid);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 1.1rem;
+    box-shadow: var(--shadow);
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+  .theme-toggle:hover { transform: scale(1.06); }
+
+  /* 検索 & タグフィルター */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .search-wrap { position: relative; }
+  .search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .search-box {
+    width: 100%;
+    padding: 14px 18px 14px 44px;
+    font-size: 0.98rem;
+    color: var(--text);
+    background: var(--surface-solid);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    outline: none;
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-box:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tab-btn {
+    padding: 7px 16px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+    gap: 18px;
+  }
+
+  .card {
+    position: relative;
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: var(--shadow);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    opacity: 0;
+    transition: opacity 0.22s;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+    border-color: rgba(14, 165, 233, 0.45);
+  }
+  .card:hover::before { opacity: 1; }
+  .card.is-unset {
+    opacity: 0.72;
+    cursor: default;
+  }
+  .card.is-unset:hover {
+    transform: none;
+    box-shadow: var(--shadow);
+    border-color: var(--border);
+  }
+  .card.is-unset:hover::before { opacity: 0; }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .card-num {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .card-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--border);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .card-title {
+    font-size: 1.18rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+  .card-en {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 18px;
+    min-height: 1.2em;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .card.is-unset .card-footer {
+    color: var(--muted);
+  }
+  .arrow {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    transition: transform 0.2s, background 0.2s, color 0.2s;
+  }
+  .card:not(.is-unset):hover .arrow {
+    transform: translateX(3px);
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .empty-msg {
+    text-align: center;
+    color: var(--muted);
+    padding: 48px 0;
+    grid-column: 1 / -1;
+    font-size: 0.95rem;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <span class="brand-label">25M EXAM ARCHIVE</span>
+      <h1>25M 過去問ポータルサイト</h1>
+      <p>科目を選んで閲覧・ダウンロードできます</p>
+    </div>
+    <button class="theme-toggle" id="themeToggle" title="ダークモード切替" aria-label="テーマ切替">🌙</button>
+  </header>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" class="search-box" placeholder="科目名やタグで検索（例：解剖、1年前期...）">
+    </div>
+    <div class="tabs" id="tagTabs"></div>
+  </div>
+
+  <div class="grid" id="subjectGrid"></div>
+
+  <footer>25M 過去問ポータルサイト • Google Drive Portal</footer>
+</div>
+
+<script>
+  const subjects = [
+  {
+    "id": "01",
+    "name": "生命科学Ⅰ",
+    "en": "鈴木 章一",
+    "tag": "1年前期",
+    "url": "https://drive.google.com/drive/folders/1R0g5z6PPMNHh_ll4Kfs-JKeVo9uhti-E?usp=drive_link"
+  },
+  {
+    "id": "02",
+    "name": "生命科学Ⅱ",
+    "en": "大胡 惠樹",
+    "tag": "1年前期",
+    "url": "https://drive.google.com/drive/folders/11t9WvEGci0l1RWk2gRnP12AewuiC999Q?usp=drive_link"
+  },
+  {
+    "id": "03",
+    "name": "医療法学・医療倫理学の基礎",
+    "en": "大滝 恭弘",
+    "tag": "1年前期",
+    "url": "https://drive.google.com/drive/folders/15Jim_XYJmCTXXdw8wi7jPHSCBhc4mTNO?usp=drive_link"
+  },
+  {
+    "id": "04",
+    "name": "医療統計学",
+    "en": "口羽　文",
+    "tag": "1年前期",
+    "url": "https://drive.google.com/drive/folders/1kIDmIIXNrlyNEFWQilcM1--TPYhb-PZQ?usp=sharing"
+  },
+  {
+    "id": "05",
+    "name": "ﾌﾟﾛﾌｪｯｼｮﾅﾘｽﾞﾑⅠ",
+    "en": "髙田 眞二",
+    "tag": "1年前期",
+    "url": "https://drive.google.com/drive/folders/1_ismJM2BriFOfpbsPLnl6oa_BLGKtWJE?usp=drive_link"
+  },
+  {
+    "id": "06",
+    "name": "データサイエンス・AI入門",
+    "en": "藤代 尚文",
+    "tag": "1年前期",
+    "url": "https://drive.google.com/drive/folders/1eIN3-EYciHhb94zJwXeeLqRD0tXWKb08?usp=drive_linkhttps://drive.google.com/drive/folders/1eIN3-EYciHhb94zJwXeeLqRD0tXWKb08?usp=drive_link"
+  },
+  {
+    "id": "07",
+    "name": "英語",
+    "en": "齋藤 智恵",
+    "tag": "1年",
+    "url": "https://drive.google.com/drive/folders/1_bioMF_uuAxoH8W7WB48OguOptvTik7J?usp=drive_link"
+  },
+  {
+    "id": "08",
+    "name": "選択科目",
+    "en": "",
+    "tag": "1年",
+    "url": "https://drive.google.com/drive/folders/1h0Jmgfmige9bVq6FCNTUstl95w_Wgugb?usp=drive_link"
+  },
+  {
+    "id": "09",
+    "name": "人類遺伝学",
+    "en": "宇於崎 宏",
+    "tag": "1年後期",
+    "url": "https://drive.google.com/drive/folders/1KiO2Fs4m3XRgI5jWnv1Ph7W0OJiGX22W?usp=drive_link"
+  },
+  {
+    "id": "10",
+    "name": "解剖学",
+    "en": "竹田　扇",
+    "tag": "1年後期",
+    "url": "https://drive.google.com/drive/folders/1u76DJJZPEz7eWbxvLBVd3QaleaJ22YWP?usp=drive_link"
+  },
+  {
+    "id": "11",
+    "name": "生化学",
+    "en": "安達 三美",
+    "tag": "1年後期",
+    "url": "https://drive.google.com/drive/folders/1iAnBRqt1gNI9ml9SR9PT8RtKB5PSirQU?usp=drive_link"
+  },
+  {
+    "id": "12",
+    "name": "生理学",
+    "en": "林 俊宏",
+    "tag": "1年後期",
+    "url": "https://drive.google.com/drive/folders/12H43gl5Zp48m48_eWRTddXEi1vd3mojm?usp=drive_link"
+  },
+  {
+    "id": "13",
+    "name": "微生物学入門",
+    "en": "吉野 友祐",
+    "tag": "1年後期",
+    "url": "https://drive.google.com/drive/folders/1U5UyUcTYtUXJvueJePhnuHiy7S615LHa?usp=drive_link"
+  }
+];
+
+  const grid = document.getElementById("subjectGrid");
+  const tabsContainer = document.getElementById("tagTabs");
+  const searchInput = document.getElementById("searchInput");
+  const themeToggle = document.getElementById("themeToggle");
+
+  let currentTag = "すべて";
+
+  function esc(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  const tags = ["すべて", ...new Set(subjects.map(s => s.tag).filter(Boolean))];
+  tags.forEach(tag => {
+    const btn = document.createElement("button");
+    btn.className = "tab-btn" + (tag === "すべて" ? " active" : "");
+    btn.textContent = tag;
+    btn.onclick = () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentTag = tag;
+      render();
+    };
+    tabsContainer.appendChild(btn);
+  });
+
+  function render() {
+    const keyword = searchInput.value.trim().toLowerCase();
+    const filtered = subjects.filter(s => {
+      const matchTag = currentTag === "すべて" || s.tag === currentTag;
+      const matchText = (s.name + " " + s.en + " " + s.tag).toLowerCase().includes(keyword);
+      return matchTag && matchText;
+    });
+
+    grid.innerHTML = "";
+    if (filtered.length === 0) {
+      grid.innerHTML = '<div class="empty-msg">該当する科目が見つかりませんでした。</div>';
+      return;
+    }
+
+    filtered.forEach(s => {
+      const hasUrl = Boolean(s.url);
+      const card = document.createElement(hasUrl ? "a" : "div");
+      card.className = "card" + (hasUrl ? "" : " is-unset");
+      if (hasUrl) {
+        card.href = s.url;
+        card.target = "_blank";
+        card.rel = "noopener noreferrer";
+      }
+      card.innerHTML = `
+        <div>
+          <div class="card-top">
+            <span class="card-num">No.${esc(s.id)}</span>
+            <span class="card-tag">${esc(s.tag)}</span>
+          </div>
+          <div class="card-title">${esc(s.name)}</div>
+          <div class="card-en">${esc(s.en)}</div>
+        </div>
+        <div class="card-footer">
+          <span>${hasUrl ? "Googleドライブを開く" : "URL未設定"}</span>
+          <span class="arrow">${hasUrl ? "→" : "…"}</span>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  themeToggle.addEventListener("click", () => {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+    themeToggle.textContent = isDark ? "🌙" : "☀️";
+  });
+
+  searchInput.addEventListener("input", render);
+  render();
+</script>
+
+</body>
+</html>
