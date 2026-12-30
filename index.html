@@ -100,6 +100,192 @@
   }
   .theme-toggle:hover { transform: scale(1.06); }
 
+  /* =========================================================
+     トップバナー広告枠（コード未貼り付け時は完全に非表示）
+     ========================================================= */
+  .ad-slot {
+    position: relative;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 24px;
+    padding: 14px 16px 16px;
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(14, 165, 233, 0.28);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: box-shadow 0.22s ease, border-color 0.22s ease;
+  }
+  .ad-slot::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+  .ad-slot:hover {
+    box-shadow: var(--shadow-hover);
+    border-color: rgba(14, 165, 233, 0.45);
+  }
+  /* コードが貼られたら自動表示（scriptのみの場合は data-force-show="true" も可） */
+  .ad-slot[data-force-show="true"],
+  .ad-slot:has(.ad-body > :not(script):not(style)),
+  .ad-slot.has-ad,
+  .ad-slot.is-preview {
+    display: flex;
+  }
+  [data-ads="off"] .ad-slot {
+    display: none !important;
+  }
+
+  .ad-slot__head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ad-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  /* 貼られた広告コードの自動レスポンシブ調整 */
+  .ad-body {
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+  }
+  .ad-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    display: block;
+    margin: 0 auto;
+  }
+  .ad-body iframe {
+    max-width: 100%;
+    border: 0;
+    border-radius: 12px;
+    display: block;
+    margin: 0 auto;
+  }
+  .ad-body ins.adsbygoogle {
+    display: block;
+    width: 100%;
+  }
+  .ad-body > a {
+    display: inline-block;
+    max-width: 100%;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* 自作ゲーム紹介バナー用スタイル（任意で利用可・PC横並び／スマホ縦並び） */
+  .ad-body > a.ad-game-banner,
+  .ad-game-banner {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    text-align: left;
+    text-decoration: none;
+    color: inherit;
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .ad-game-banner__thumb {
+    width: 200px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 12px;
+    flex-shrink: 0;
+    background: var(--accent-soft);
+  }
+  .ad-game-banner__info {
+    flex: 1;
+    min-width: 0;
+  }
+  .ad-game-banner__title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .ad-game-banner__desc {
+    font-size: 0.84rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .ad-game-banner__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    transition: transform 0.2s;
+  }
+  .ad-game-banner:hover .ad-game-banner__btn {
+    transform: translateY(-1px);
+  }
+  @media (max-width: 640px) {
+    .ad-body > a.ad-game-banner,
+    .ad-game-banner {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+    .ad-game-banner__thumb {
+      width: 100%;
+    }
+    .ad-game-banner__btn {
+      justify-content: center;
+    }
+  }
+
+  /* プレビュー表示（?ad_preview=1 のときだけ表示） */
+  .ad-preview-guide {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 100px;
+    padding: 18px 14px;
+    text-align: center;
+    border: 2px dashed var(--accent);
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+  .ad-preview-guide strong {
+    color: var(--accent);
+    font-size: 0.92rem;
+  }
+  .ad-slot.is-preview:not(.has-ad) .ad-preview-guide {
+    display: flex;
+  }
+
   /* 検索 & タグフィルター */
   .controls {
     display: flex;
@@ -298,6 +484,24 @@
     <button class="theme-toggle" id="themeToggle" title="ダークモード切替" aria-label="テーマ切替">🌙</button>
   </header>
 
+  <!-- ▼▼▼ 【トップバナー広告枠】ここに広告コードを貼ると自動表示（空の間は完全非表示） ▼▼▼ -->
+  <!-- ※ script単体で幅計測が必要な広告タグの場合のみ、<aside> に data-force-show="true" を追加 -->
+  <aside class="ad-slot" id="adTopSlot">
+    <div class="ad-slot__head">
+      <span class="ad-badge">PR・広告</span>
+    </div>
+    <div class="ad-body">
+      <!-- === AD_CODE_START === -->
+
+      <!-- === AD_CODE_END === -->
+    </div>
+    <div class="ad-preview-guide">
+      <strong>トップバナー広告枠（AD_CODE_START 〜 END の間に貼り付け）</strong>
+      <span>バナー画像・ASPタグ・AdSense・ゲーム紹介バナーをそのまま貼ると自動表示されます<br>推奨サイズ：横長レスポンシブ（例：728×90 / 970×90 / 320×100）</span>
+    </div>
+  </aside>
+  <!-- ▲▲▲ トップバナー広告枠 ここまで ▲▲▲ -->
+
   <div class="controls">
     <div class="search-wrap">
       <span class="search-icon">🔍</span>
@@ -312,6 +516,14 @@
 </div>
 
 <script>
+  /* =========================================================
+     広告設定
+     ========================================================= */
+  const AD_CONFIG = {
+    enabled: true,   // false にすると貼ってある広告を一時的に非表示
+    preview: false,  // true で空き枠をプレビュー表示（URL末尾に ?ad_preview=1 でも可）
+  };
+
   const subjects = [
   {
     "id": "01",
@@ -337,7 +549,7 @@
   {
     "id": "04",
     "name": "医療統計学",
-    "en": "口羽　文",
+    "en": "口羽 文",
     "tag": "1年前期",
     "url": "https://drive.google.com/drive/folders/1kIDmIIXNrlyNEFWQilcM1--TPYhb-PZQ?usp=sharing"
   },
@@ -353,7 +565,7 @@
     "name": "データサイエンス・AI入門",
     "en": "藤代 尚文",
     "tag": "1年前期",
-    "url": "https://drive.google.com/drive/folders/1eIN3-EYciHhb94zJwXeeLqRD0tXWKb08?usp=drive_linkhttps://drive.google.com/drive/folders/1eIN3-EYciHhb94zJwXeeLqRD0tXWKb08?usp=drive_link"
+    "url": "https://drive.google.com/drive/folders/1eIN3-EYciHhb94zJwXeeLqRD0tXWKb08?usp=drive_link"
   },
   {
     "id": "07",
@@ -379,7 +591,7 @@
   {
     "id": "10",
     "name": "解剖学",
-    "en": "竹田　扇",
+    "en": "竹田 扇",
     "tag": "1年後期",
     "url": "https://drive.google.com/drive/folders/1u76DJJZPEz7eWbxvLBVd3QaleaJ22YWP?usp=drive_link"
   },
@@ -644,20 +856,13 @@
   },
   {
     "id": "48",
-    "name": "臨床医学統合講義（感染症）",
-    "en": "北沢 貴利",
-    "tag": "3年前期",
-    "url": "https://drive.google.com/drive/folders/1yAzs7LiqJQwlO0qYO04LFjlwYIyUYXbO?usp=drive_link"
-  },
-  {
-    "id": "49",
     "name": "外科学",
     "en": "深川 剛生",
     "tag": "3年前期",
     "url": "https://drive.google.com/drive/folders/1SSfFhQ_9qdyXvctungkWjgvzwkYGUCy5?usp=drive_link"
   },
   {
-    "id": "50",
+    "id": "49",
     "name": "医学英語Ⅱ",
     "en": "吉野 友祐",
     "tag": "3年後期",
@@ -669,15 +874,52 @@
   const tabsContainer = document.getElementById("tagTabs");
   const searchInput = document.getElementById("searchInput");
   const themeToggle = document.getElementById("themeToggle");
+  const adTopSlot = document.getElementById("adTopSlot");
+
+  /* トップバナー広告枠の自動検出 & プレビュー制御 */
+  const urlPreview = new URLSearchParams(window.location.search).get("ad_preview") === "1";
+  const isAdPreview = AD_CONFIG.preview || urlPreview;
+
+  if (!AD_CONFIG.enabled && !isAdPreview) {
+    document.documentElement.setAttribute("data-ads", "off");
+  }
+
+  function hasAdContent(body) {
+    if (!body) return false;
+    return Array.from(body.childNodes).some(node => {
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        return node.tagName !== "SCRIPT" && node.tagName !== "STYLE";
+      }
+      if (node.nodeType === Node.TEXT_NODE) {
+        return node.nodeValue.trim().length > 0;
+      }
+      return false;
+    });
+  }
+
+  function syncAdSlot() {
+    if (!adTopSlot) return;
+    const body = adTopSlot.querySelector(".ad-body");
+    adTopSlot.classList.toggle("has-ad", hasAdContent(body));
+    adTopSlot.classList.toggle("is-preview", isAdPreview);
+  }
+
+  syncAdSlot();
+  if (adTopSlot) {
+    const body = adTopSlot.querySelector(".ad-body");
+    if (body) {
+      new MutationObserver(syncAdSlot).observe(body, { childList: true, subtree: true });
+    }
+  }
 
   let currentTag = "すべて";
 
   function esc(str) {
     return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, """);
   }
 
   const tags = ["すべて", ...new Set(subjects.map(s => s.tag).filter(Boolean))];
