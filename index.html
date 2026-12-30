@@ -131,7 +131,6 @@
     box-shadow: var(--shadow-hover);
     border-color: rgba(14, 165, 233, 0.45);
   }
-  /* コードが貼られたら自動表示（scriptのみの場合は data-force-show="true" も可） */
   .ad-slot[data-force-show="true"],
   .ad-slot:has(.ad-body > :not(script):not(style)),
   .ad-slot.has-ad,
@@ -161,7 +160,6 @@
     border-radius: 999px;
   }
 
-  /* 貼られた広告コードの自動レスポンシブ調整 */
   .ad-body {
     width: 100%;
     min-width: 0;
@@ -192,7 +190,7 @@
     text-decoration: none;
   }
 
-  /* 自作ゲーム紹介バナー用スタイル（任意で利用可・PC横並び／スマホ縦並び） */
+  /* 自作ゲーム紹介バナー用スタイル（任意で利用可） */
   .ad-body > a.ad-game-banner,
   .ad-game-banner {
     display: flex;
@@ -286,12 +284,12 @@
     display: flex;
   }
 
-  /* 検索 & タグフィルター */
+  /* 検索 & 複数選択タグフィルター */
   .controls {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    margin-bottom: 28px;
+    gap: 12px;
+    margin-bottom: 24px;
   }
   .search-wrap { position: relative; }
   .search-icon {
@@ -319,13 +317,85 @@
     box-shadow: 0 0 0 4px var(--accent-soft);
   }
 
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .year-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .filter-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-right: 2px;
+  }
+  .year-btn {
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .year-btn:hover { color: var(--text); border-color: var(--accent); }
+  .year-btn.is-partial {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .year-btn.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+  }
+
+  .filter-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .clear-btn {
+    display: none;
+    padding: 3px 10px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .clear-btn:hover {
+    border-color: var(--accent);
+  }
+  .clear-btn.is-visible {
+    display: inline-block;
+  }
+
   .tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
   }
   .tab-btn {
-    padding: 7px 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 15px;
     font-size: 0.84rem;
     font-weight: 600;
     border: 1px solid var(--border);
@@ -341,6 +411,11 @@
     color: #ffffff;
     border-color: transparent;
     box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+  }
+  .tab-btn[data-tag]:not([data-tag="すべて"]).active::before {
+    content: "✓";
+    font-size: 0.78rem;
+    font-weight: 800;
   }
 
   .grid {
@@ -506,6 +581,15 @@
     <div class="search-wrap">
       <span class="search-icon">🔍</span>
       <input type="text" id="searchInput" class="search-box" placeholder="科目名やタグで検索（例：解剖、1年前期...）">
+    </div>
+    <div class="filter-bar">
+      <div class="year-group" id="yearButtons">
+        <span class="filter-label">学年まとめて選択：</span>
+      </div>
+      <div class="filter-meta">
+        <span id="resultCount"></span>
+        <button type="button" class="clear-btn" id="clearTagsBtn">選択をクリア</button>
+      </div>
     </div>
     <div class="tabs" id="tagTabs"></div>
   </div>
@@ -872,6 +956,9 @@
 
   const grid = document.getElementById("subjectGrid");
   const tabsContainer = document.getElementById("tagTabs");
+  const yearButtonsContainer = document.getElementById("yearButtons");
+  const resultCount = document.getElementById("resultCount");
+  const clearTagsBtn = document.getElementById("clearTagsBtn");
   const searchInput = document.getElementById("searchInput");
   const themeToggle = document.getElementById("themeToggle");
   const adTopSlot = document.getElementById("adTopSlot");
@@ -912,7 +999,8 @@
     }
   }
 
-  let currentTag = "すべて";
+  /* 複数選択タグフィルター */
+  const selectedTags = new Set();
 
   function esc(str) {
     return String(str || "")
@@ -922,27 +1010,114 @@
       .replace(/"/g, """);
   }
 
-  const tags = ["すべて", ...new Set(subjects.map(s => s.tag).filter(Boolean))];
-  tags.forEach(tag => {
+  function sortTags(a, b) {
+    const parse = (t) => {
+      const m = t.match(/^(\d+)年(.*)$/);
+      const year = m ? Number(m[1]) : 99;
+      const term = m ? m[2] : t;
+      const termOrder = term === "前期" ? 1 : term === "後期" ? 2 : term === "通年" ? 3 : 99;
+      return { year, termOrder, raw: t };
+    };
+    const pa = parse(a);
+    const pb = parse(b);
+    if (pa.year !== pb.year) return pa.year - pb.year;
+    if (pa.termOrder !== pb.termOrder) return pa.termOrder - pb.termOrder;
+    return pa.raw.localeCompare(pb.raw, "ja");
+  }
+
+  const individualTags = [...new Set(subjects.map(s => s.tag).filter(Boolean))].sort(sortTags);
+  const yearGroups = new Map();
+  individualTags.forEach(tag => {
+    const match = tag.match(/^(\d+年)/);
+    if (!match) return;
+    const year = match[1];
+    if (!yearGroups.has(year)) yearGroups.set(year, []);
+    yearGroups.get(year).push(tag);
+  });
+
+  // 学年まとめて選択ボタンを作成
+  yearGroups.forEach((groupTags, year) => {
     const btn = document.createElement("button");
-    btn.className = "tab-btn" + (tag === "すべて" ? " active" : "");
+    btn.type = "button";
+    btn.className = "year-btn";
+    btn.dataset.year = year;
+    btn.textContent = year;
+    btn.title = `${year}のタグをまとめて選択／解除`;
+    btn.onclick = () => {
+      const allSelected = groupTags.every(t => selectedTags.has(t));
+      groupTags.forEach(t => {
+        if (allSelected) {
+          selectedTags.delete(t);
+        } else {
+          selectedTags.add(t);
+        }
+      });
+      updateFilterUI();
+      render();
+    };
+    yearButtonsContainer.appendChild(btn);
+  });
+
+  // 個別タグボタンを作成（「すべて」＋各タグ）
+  ["すべて", ...individualTags].forEach(tag => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tab-btn";
+    btn.dataset.tag = tag;
     btn.textContent = tag;
     btn.onclick = () => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      currentTag = tag;
+      if (tag === "すべて") {
+        selectedTags.clear();
+      } else {
+        if (selectedTags.has(tag)) {
+          selectedTags.delete(tag);
+        } else {
+          selectedTags.add(tag);
+        }
+      }
+      updateFilterUI();
       render();
     };
     tabsContainer.appendChild(btn);
   });
 
+  clearTagsBtn.addEventListener("click", () => {
+    selectedTags.clear();
+    updateFilterUI();
+    render();
+  });
+
+  function updateFilterUI() {
+    const isAll = selectedTags.size === 0;
+    tabsContainer.querySelectorAll(".tab-btn").forEach(btn => {
+      const tag = btn.dataset.tag;
+      const active = tag === "すべて" ? isAll : selectedTags.has(tag);
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+
+    yearButtonsContainer.querySelectorAll(".year-btn").forEach(btn => {
+      const groupTags = yearGroups.get(btn.dataset.year) || [];
+      const count = groupTags.filter(t => selectedTags.has(t)).length;
+      const allSelected = count > 0 && count === groupTags.length;
+      const partial = count > 0 && count < groupTags.length;
+      btn.classList.toggle("active", allSelected);
+      btn.classList.toggle("is-partial", partial);
+      btn.setAttribute("aria-pressed", String(allSelected));
+    });
+
+    clearTagsBtn.classList.toggle("is-visible", !isAll);
+  }
+
   function render() {
     const keyword = searchInput.value.trim().toLowerCase();
     const filtered = subjects.filter(s => {
-      const matchTag = currentTag === "すべて" || s.tag === currentTag;
+      const matchTag = selectedTags.size === 0 || selectedTags.has(s.tag);
       const matchText = (s.name + " " + s.en + " " + s.tag).toLowerCase().includes(keyword);
       return matchTag && matchText;
     });
+
+    resultCount.textContent = `${filtered.length} / ${subjects.length} 件表示`;
 
     grid.innerHTML = "";
     if (filtered.length === 0) {
@@ -984,6 +1159,7 @@
   });
 
   searchInput.addEventListener("input", render);
+  updateFilterUI();
   render();
 </script>
 
