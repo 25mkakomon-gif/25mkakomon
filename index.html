@@ -101,187 +101,173 @@
   .theme-toggle:hover { transform: scale(1.06); }
 
   /* ========================================================= */
-  /* トップバナー広告枠（コード未貼り付け時は完全に非表示）*/
+  /* トップバナー（コード・オンコール 紹介）                   */
   /* ========================================================= */
-  .ad-slot {
+  .co-ad-banner {
     position: relative;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    margin-bottom: 24px;
-    padding: 14px 16px 16px;
-    background: var(--surface);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(14, 165, 233, 0.28);
-    border-radius: 18px;
-    box-shadow: var(--shadow);
-    overflow: hidden;
-    transition: box-shadow 0.22s ease, border-color 0.22s ease;
-  }
-  .ad-slot::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  }
-  .ad-slot:hover {
-    box-shadow: var(--shadow-hover);
-    border-color: rgba(14, 165, 233, 0.45);
-  }
-  .ad-slot[data-force-show="true"],
-  .ad-slot:has(.ad-body > :not(script):not(style)),
-  .ad-slot.has-ad,
-  .ad-slot.is-preview {
-    display: flex;
-  }
-  [data-ads="off"] .ad-slot {
-    display: none !important;
-  }
-
-  .ad-slot__head {
-    width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-  }
-  .ad-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--accent);
-    background: var(--accent-soft);
-    padding: 3px 10px;
-    border-radius: 999px;
-  }
-
-  .ad-body {
+    gap: 20px;
     width: 100%;
-    min-width: 0;
-    text-align: center;
-  }
-  .ad-body img {
-    max-width: 100%;
-    height: auto;
-    border-radius: 12px;
-    display: block;
-    margin: 0 auto;
-  }
-  .ad-body iframe {
-    max-width: 100%;
-    border: 0;
-    border-radius: 12px;
-    display: block;
-    margin: 0 auto;
-  }
-  .ad-body ins.adsbygoogle {
-    display: block;
-    width: 100%;
-  }
-  .ad-body > a {
-    display: inline-block;
-    max-width: 100%;
-    color: var(--accent);
-    text-decoration: none;
-  }
-
-  /* 自作ゲーム紹介バナー用スタイル（任意で利用可） */
-  .ad-body > a.ad-game-banner,
-  .ad-game-banner {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    width: 100%;
+    margin: 0 0 24px;
+    padding: 20px 24px;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    background:
+      linear-gradient(135deg, rgba(17, 23, 34, 0.96), rgba(9, 13, 17, 0.98)),
+      #090d11;
+    color: #f1f5f9;
     text-align: left;
-    text-decoration: none;
-    color: inherit;
-    padding: 4px;
-    border-radius: 12px;
+    font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.22s ease, border-color 0.22s ease;
   }
-  .ad-game-banner__thumb {
-    width: 200px;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    border-radius: 12px;
-    flex-shrink: 0;
-    background: var(--accent-soft);
+  .co-ad-banner:hover {
+    box-shadow: var(--shadow-hover);
+    border-color: rgba(56, 189, 248, 0.6);
   }
-  .ad-game-banner__info {
-    flex: 1;
+  [data-ads="off"] .co-ad-banner {
+    display: none !important;
+  }
+  .co-ad-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .co-ad-ecg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6px;
+    width: 100%;
+    height: 36px;
+    pointer-events: none;
+    opacity: 0.28;
+  }
+  .co-ad-ecg path {
+    fill: none;
+    stroke: #34d399;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 280 560;
+    animation: co-ad-pulse 4.5s linear infinite;
+  }
+  @keyframes co-ad-pulse {
+    from { stroke-dashoffset: 840; }
+    to { stroke-dashoffset: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .co-ad-ecg path {
+      animation: none;
+      stroke-dasharray: none;
+    }
+  }
+  .co-ad-body {
+    position: relative;
+    z-index: 1;
     min-width: 0;
+    flex: 1;
   }
-  .ad-game-banner__title {
-    font-size: 1.1rem;
-    font-weight: 800;
-    color: var(--text);
-    margin-bottom: 4px;
-  }
-  .ad-game-banner__desc {
-    font-size: 0.84rem;
-    color: var(--muted);
-    line-height: 1.5;
-  }
-  .ad-game-banner__btn {
-    display: inline-flex;
+  .co-ad-kicker {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-    padding: 10px 18px;
-    border-radius: 999px;
-    font-size: 0.84rem;
+    gap: 8px;
+    margin: 0 0 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
     font-weight: 700;
-    color: #ffffff;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
-    transition: transform 0.2s;
+    letter-spacing: 0.14em;
+    color: #38bdf8;
   }
-  .ad-game-banner:hover .ad-game-banner__btn {
-    transform: translateY(-1px);
+  .co-ad-pr {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-family: "Noto Sans JP", sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+    background: rgba(148, 163, 184, 0.14);
+    border: 1px solid rgba(148, 163, 184, 0.3);
   }
-  @media (max-width: 640px) {
-    .ad-body > a.ad-game-banner,
-    .ad-game-banner {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 12px;
-    }
-    .ad-game-banner__thumb {
-      width: 100%;
-    }
-    .ad-game-banner__btn {
-      justify-content: center;
-    }
+  .co-ad-tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-family: "Noto Sans JP", sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #a7f3d0;
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(52, 211, 153, 0.45);
   }
-
-  /* プレビュー表示（?ad_preview=1 のときだけ表示） */
-  .ad-preview-guide {
-    display: none;
-    flex-direction: column;
+  .co-ad-title {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    color: #f8fafc;
+  }
+  .co-ad-desc {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #cbd5e1;
+  }
+  .co-ad-cta-wrap {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+  }
+  .co-ad-cta {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    width: 100%;
-    min-height: 100px;
-    padding: 18px 14px;
-    text-align: center;
-    border: 2px dashed var(--accent);
-    border-radius: 12px;
-    background: var(--accent-soft);
-    color: var(--muted);
-    font-size: 0.82rem;
-    line-height: 1.5;
+    padding: 12px 20px;
+    border-radius: 11px;
+    background: #0ea5e9;
+    color: #090d11;
+    font-size: 13.5px;
+    font-weight: 900;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 0 22px rgba(56, 189, 248, 0.32);
+    transition: transform 0.15s ease, background-color 0.15s ease;
   }
-  .ad-preview-guide strong {
-    color: var(--accent);
-    font-size: 0.92rem;
+  .co-ad-cta:hover {
+    background: #38bdf8;
+    transform: translateY(-1px);
   }
-  .ad-slot.is-preview:not(.has-ad) .ad-preview-guide {
-    display: flex;
+  .co-ad-cta:focus-visible {
+    outline: 2px solid #7dd3fc;
+    outline-offset: 2px;
+  }
+  @media (max-width: 600px) {
+    .co-ad-banner {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
+      padding: 16px;
+    }
+    .co-ad-title {
+      font-size: 18px;
+    }
+    .co-ad-cta {
+      width: 100%;
+    }
   }
 
   /* 検索 & 複数選択タグフィルター */
@@ -559,210 +545,36 @@
     <button class="theme-toggle" id="themeToggle" title="ダークモード切替" aria-label="テーマ切替">🌙</button>
   </header>
 
-  <!-- ▼▼▼ 【トップバナー広告枠】ここに広告コードを貼ると自動表示（空の間は完全非表示） ▼▼▼ -->
-  <!-- ※ script単体で幅計測が必要な広告タグの場合のみ、<aside> に data-force-show="true" を追加 -->
-  <aside class="ad-slot" id="adTopSlot">
-    <div class="ad-slot__head">
-      <span class="ad-badge">PR・広告</span>
+  <!-- コード・オンコール 紹介バナー -->
+  <aside class="co-ad-banner" id="adTopSlot" aria-label="PR コード・オンコール 紹介">
+    <svg class="co-ad-ecg" viewBox="0 0 600 36" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 24 L160 24 L172 24 L180 18 L188 28 L196 4 L206 32 L214 20 L224 24 L360 24 L372 24 L380 18 L388 28 L396 4 L406 32 L414 20 L424 24 L600 24" />
+    </svg>
+
+    <div class="co-ad-body">
+      <p class="co-ad-kicker">
+        <span class="co-ad-pr">PR</span>
+        <span>23:00 → 07:00</span>
+        <span class="co-ad-tag">無料・ブラウザで遊べる</span>
+        <span class="co-ad-tag">レベル選択可</span>
+      </p>
+      <h3 class="co-ad-title">コード・オンコール</h3>
+      <p class="co-ad-desc">
+        早押し×レリック構築で深夜当直を突破する医療クイズ・ローグライク。基礎医学をゲーム感覚で攻略しよう！
+      </p>
     </div>
-    <div class="ad-body">
-      <!-- === AD_CODE_START === -->
-      <!-- コード・オンコール 紹介バナー -->
-      <aside class="co-ad-banner" aria-label="コード・オンコール 紹介">
-        <style>
-          .co-ad-banner,
-          .co-ad-banner * {
-            box-sizing: border-box;
-          }
-          .co-ad-banner {
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            width: 100%;
-            max-width: 728px;
-            margin: 0 auto;
-            padding: 18px 22px;
-            overflow: hidden;
-            border-radius: 16px;
-            border: 1px solid rgba(56, 189, 248, 0.4);
-            background:
-              linear-gradient(135deg, rgba(17, 23, 34, 0.96), rgba(9, 13, 17, 0.98)),
-              #090d11;
-            color: #f1f5f9;
-            text-align: left;
-            font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-          }
 
-          .co-ad-banner::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            background-image:
-              linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
-              linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
-            background-size: 20px 20px;
-          }
-          .co-ad-ecg {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 6px;
-            width: 100%;
-            height: 36px;
-            pointer-events: none;
-            opacity: 0.28;
-          }
-          .co-ad-ecg path {
-            fill: none;
-            stroke: #34d399;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            stroke-dasharray: 280 560;
-            animation: co-ad-pulse 4.5s linear infinite;
-          }
-          @keyframes co-ad-pulse {
-            from {
-              stroke-dashoffset: 840;
-            }
-            to {
-              stroke-dashoffset: 0;
-            }
-          }
-          @media (prefers-reduced-motion: reduce) {
-            .co-ad-ecg path {
-              animation: none;
-              stroke-dasharray: none;
-            }
-          }
-          .co-ad-body {
-            position: relative;
-            z-index: 1;
-            min-width: 0;
-            flex: 1;
-          }
-          .co-ad-kicker {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-            margin: 0 0 6px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            color: #38bdf8;
-          }
-          .co-ad-tag {
-            display: inline-block;
-            padding: 2px 7px;
-            border-radius: 6px;
-            font-family: "Noto Sans JP", sans-serif;
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: 0.04em;
-            color: #a7f3d0;
-            background: rgba(16, 185, 129, 0.18);
-            border: 1px solid rgba(52, 211, 153, 0.45);
-          }
-          .co-ad-title {
-            margin: 0 0 4px;
-            font-size: 20px;
-            font-weight: 900;
-            line-height: 1.25;
-            letter-spacing: 0.01em;
-            color: #f8fafc;
-          }
-          .co-ad-desc {
-            margin: 0;
-            font-size: 12.5px;
-            line-height: 1.55;
-            color: #cbd5e1;
-          }
-          .co-ad-cta-wrap {
-            position: relative;
-            z-index: 1;
-            flex-shrink: 0;
-          }
-          .co-ad-cta {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 12px 20px;
-            border-radius: 11px;
-            background: #0ea5e9;
-            color: #090d11 !important;
-            font-size: 13.5px;
-            font-weight: 900;
-            text-decoration: none !important;
-            white-space: nowrap;
-            box-shadow: 0 0 22px rgba(56, 189, 248, 0.32);
-            transition: transform 0.15s ease, background-color 0.15s ease;
-          }
-          .co-ad-cta:hover {
-            background: #38bdf8;
-            transform: translateY(-1px);
-          }
-          .co-ad-cta:focus-visible {
-            outline: 2px solid #7dd3fc;
-            outline-offset: 2px;
-          }
-          @media (max-width: 560px) {
-            .co-ad-banner {
-              flex-direction: column;
-              align-items: stretch;
-              gap: 14px;
-              padding: 16px;
-            }
-            .co-ad-title {
-              font-size: 18px;
-            }
-            .co-ad-cta {
-              width: 100%;
-            }
-          }
-        </style>
-
-        <svg class="co-ad-ecg" viewBox="0 0 600 36" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 24 L160 24 L172 24 L180 18 L188 28 L196 4 L206 32 L214 20 L224 24 L360 24 L372 24 L380 18 L388 28 L396 4 L406 32 L414 20 L424 24 L600 24" />
-        </svg>
-
-        <div class="co-ad-body">
-          <p class="co-ad-kicker">
-            <span>23:00 → 07:00</span>
-            <span class="co-ad-tag">無料・ブラウザで遊べる</span>
-            <span class="co-ad-tag">レベル選択可</span>
-          </p>
-          <h3 class="co-ad-title">コード・オンコール</h3>
-          <p class="co-ad-desc">
-            早押し×レリック構築で深夜当直を突破する医療クイズ・ローグライク。基礎医学をゲーム感覚で攻略しよう！
-          </p>
-        </div>
-
-        <div class="co-ad-cta-wrap">
-          <a
-            class="co-ad-cta"
-            href="https://oncall.medgame.workers.dev/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            今すぐプレイ →
-          </a>
-        </div>
-      </aside>
-      <!-- === AD_CODE_END === -->
-    </div>
-    <div class="ad-preview-guide">
-      <strong>トップバナー広告枠（AD_CODE_START 〜 END の間に貼り付け）</strong>
-      <span>バナー画像・ASPタグ・AdSense・ゲーム紹介バナーをそのまま貼ると自動表示されます<br>推奨サイズ：横長レスポンシブ（例：728×90 / 970×90 / 320×100）</span>
+    <div class="co-ad-cta-wrap">
+      <a
+        class="co-ad-cta"
+        href="https://oncall.medgame.workers.dev/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        今すぐプレイ →
+      </a>
     </div>
   </aside>
-  <!-- ▲▲▲ トップバナー広告枠 ここまで ▲▲▲ -->
 
   <div class="controls">
     <div class="search-wrap">
@@ -791,9 +603,12 @@
      広告設定
      ========================================================= */
   const AD_CONFIG = {
-    enabled: true,   // false にすると貼ってある広告を一時的に非表示
-    preview: false,  // true で空き枠をプレビュー表示（URL末尾に ?ad_preview=1 でも可）
+    enabled: true, // false にするとバナーを一時的に非表示
   };
+
+  if (!AD_CONFIG.enabled) {
+    document.documentElement.setAttribute("data-ads", "off");
+  }
 
   const subjects = [
   {
@@ -1148,43 +963,6 @@
   const clearTagsBtn = document.getElementById("clearTagsBtn");
   const searchInput = document.getElementById("searchInput");
   const themeToggle = document.getElementById("themeToggle");
-  const adTopSlot = document.getElementById("adTopSlot");
-
-  /* トップバナー広告枠の自動検出 & プレビュー制御 */
-  const urlPreview = new URLSearchParams(window.location.search).get("ad_preview") === "1";
-  const isAdPreview = AD_CONFIG.preview || urlPreview;
-
-  if (!AD_CONFIG.enabled && !isAdPreview) {
-    document.documentElement.setAttribute("data-ads", "off");
-  }
-
-  function hasAdContent(body) {
-    if (!body) return false;
-    return Array.from(body.childNodes).some(node => {
-      if (node.nodeType === Node.ELEMENT_NODE) {
-        return node.tagName !== "SCRIPT" && node.tagName !== "STYLE";
-      }
-      if (node.nodeType === Node.TEXT_NODE) {
-        return node.nodeValue.trim().length > 0;
-      }
-      return false;
-    });
-  }
-
-  function syncAdSlot() {
-    if (!adTopSlot) return;
-    const body = adTopSlot.querySelector(".ad-body");
-    adTopSlot.classList.toggle("has-ad", hasAdContent(body));
-    adTopSlot.classList.toggle("is-preview", isAdPreview);
-  }
-
-  syncAdSlot();
-  if (adTopSlot) {
-    const body = adTopSlot.querySelector(".ad-body");
-    if (body) {
-      new MutationObserver(syncAdSlot).observe(body, { childList: true, subtree: true });
-    }
-  }
 
   /* 複数選択タグフィルター */
   const selectedTags = new Set();
